@@ -51,7 +51,6 @@ h1{font-size:5vh;line-height:1;font-weight:900;letter-spacing:.06em;white-space:
 .ru .pho{height:100%;border-width:.45vh}.ru .medal{width:9.6vh;height:9.6vh;left:-1.4vw;top:-2vh}.ru .medal b{font-size:5.6vh}.ru .medal small{font-size:1.9vh}
 .ru .in{gap:.6vh}.ru .plc b{font-size:5.4vh}.ru .plc i{font-size:3.4vh}.ru .lbl{font-size:2.1vh}.ru .ops{margin-top:.4vh}
 .ru .op{flex-direction:row;align-items:center;gap:1vw;padding:.7vh 1vw}.ru .op b{font-size:2.1vh;letter-spacing:.06em}.ru .op span{font-size:2.9vh;flex:1}.ru .op em{font-size:3.6vh}
-/* entrances */
 .sl.on .pho{animation:pin 1s cubic-bezier(.2,.9,.25,1.1) both}@keyframes pin{0%{transform:scale(.25) rotate(-10deg);opacity:0;filter:blur(2vh)}55%{opacity:1;filter:blur(0)}78%{transform:scale(1.05) rotate(1.2deg)}100%{transform:none}}
 .sl.on .medal{animation:drop .9s .55s cubic-bezier(.3,1.4,.5,1) both}@keyframes drop{0%{transform:translateY(-70vh) scale(1.8) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
 .sl.on .plc{animation:slin .8s .35s ease-out both}@keyframes slin{0%{transform:translateX(12vw);opacity:0}100%{transform:none;opacity:1}}
@@ -67,7 +66,6 @@ footer{height:5vh;display:flex;align-items:center;gap:1.5vw;flex-shrink:0;backgr
 .tkw{flex:1;overflow:hidden;white-space:nowrap}.tk{display:inline-flex;animation:mq 50s linear infinite}.tk span{padding-right:3vw;font-size:2.6vh;font-weight:800;letter-spacing:.14em;color:#ffe9a6}@keyframes mq{to{transform:translateX(-50%)}}
 #up{font-size:1.9vh;color:#9fb3a8;letter-spacing:.12em;white-space:nowrap}
 header,#stage,#nav{position:relative;z-index:1}
-/* settings */
 #md{position:fixed;inset:0;background:rgba(0,0,0,.84);display:none;z-index:9;align-items:center;justify-content:center;font:14px/1.4 system-ui,"Segoe UI",Arial,sans-serif;text-transform:none}
 #md.on{display:flex}.pn{width:min(1180px,95vw);max-height:93vh;display:flex;flex-direction:column;background:#12181c;border:1px solid var(--gold);border-radius:14px;color:#e8efe9}
 .ph{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid #2a343a}.ph b{font-size:18px;color:var(--gold);letter-spacing:.08em}.ph span{flex:1;color:#8fa39a;font-size:12px}
@@ -85,7 +83,6 @@ header,#stage,#nav{position:relative;z-index:1}
 .drow{display:grid;grid-template-columns:54px 1fr 150px;gap:8px;align-items:center;margin-top:8px}.drow b{font-size:16px;color:var(--gold)}.drow span{color:#cfdad3}.note{font-size:12px;color:#8fa39a}
 #ok{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}.dg{color:#ff8a8a!important}
 .pr .up{padding:8px 14px;border-radius:8px;border:1px solid #3d4b54;background:#1b252b;color:#fff;cursor:pointer;font-size:13px}
-
 #stage{margin-top:.6vh}#sch{font-size:1.9vh;font-weight:800;letter-spacing:.2em;color:#f5c542;margin-top:.3vh;white-space:nowrap;text-shadow:0 0 1vh rgba(245,197,66,.4)}
 #sw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:28vh;height:4.6vh;border-radius:3vh;background:#12171a;border:.25vh solid #8a7a3a;cursor:pointer;font-size:1.6vh;font-weight:800;letter-spacing:.04em;user-select:none;box-shadow:0 0 1.4vh rgba(245,197,66,.25)}
 #sw span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;color:#9fb3a8;transition:color .3s;white-space:nowrap}#sw span.a{color:#1a1200}
@@ -115,7 +112,9 @@ header,#stage,#nav{position:relative;z-index:1}
   <div class="pf"><button id="ex">Export data</button><label class="bt">Import data<input type="file" id="im" accept=".json" hidden></label><button id="rs" class="dg">Reset this scheme</button><button id="ok">Done</button></div>
 </div></div>
 <script>
-const rawLogoSource = "https://i.postimg.cc/CMN8RSNN/Logo.jpg";
+const rawLogoSource = "images/logo.jpg";
+const TEAM_IMG = i => 'images/team-'+(i+1)+'.jpg';
+const IND_IMG  = i => 'images/ind-'+(i+1)+'.jpg';
 const KEY='alhayat_board_v3',PK='alhayat_pic_v3_',OLD='alhayat_board_setup_v2',OVK='alhayat_board_values_v2',COL=['#e5484d','#2563eb','#f59e0b','#16a34a','#7c3aed'];
 const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-US'),clone=o=>JSON.parse(JSON.stringify(o)),mk=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const DEF={scheme:'team',name:'Al Hayat Carpet Factory',motto:'Do More • Earn More • Look After Quality',sub:'T4+ Picks • Production above Target 4',
@@ -135,7 +134,6 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 const dpic=(n,c)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#101418"/></linearGradient></defs><rect width="160" height="100" fill="url(#g)"/><path transform="translate(30,0)" d="M50 12l32 11v26c0 20-13 33-32 39C31 82 18 69 18 49V23z" fill="#0d1114" stroke="#f5c542" stroke-width="3"/><text x="80" y="62" text-anchor="middle" font-family="Impact,Arial" font-size="40" fill="#f5c542">${n}</text></svg>`);
 (function(){const im=new Image();im.alt='Logo';im.onload=()=>{$('logo').innerHTML='';$('logo').appendChild(im)};im.onerror=()=>{$('logo').textContent='AH'};im.src=rawLogoSource;$('logo').textContent='AH'})();
 for(let i=0;i<26;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.animationDuration=(7+Math.random()*9)+'s';e.style.animationDelay=(-Math.random()*14)+'s';$('em').appendChild(e)}
-// ---- scheme model
 const PLAN={team:[[0],[1],[2],[3,4]],ind:[[0],[1],[2],[3],[4],[5],[6,7],[8,9,10]]},WIN={team:3,ind:6};
 const ST=['#7fb0c8','rgba(110,170,200,.35)'],G3=[['#ffd35a','rgba(255,200,60,.55)'],['#dfe7ee','rgba(200,220,240,.4)'],['#e39a62','rgba(230,150,90,.45)']];
 const PAL={team:[...G3,ST,['#8aa4b3','rgba(120,150,170,.3)']],ind:[...G3,['#35ff85','rgba(53,255,133,.45)'],['#4cc9f0','rgba(76,201,240,.45)'],['#b388ff','rgba(179,136,255,.45)'],ST,['#8aa4b3','rgba(120,150,170,.3)'],['#93a7b5','rgba(140,160,175,.3)'],['#8196a6','rgba(130,150,165,.28)'],['#7a8e9d','rgba(120,140,155,.26)']]};
@@ -147,14 +145,14 @@ function build(){const k=S.scheme,pl=PLAN[k];loc={};
     return `<section class="sl ru2 n${rs.length}" style="grid-template-rows:repeat(${rs.length},1fr)">`+rs.map(r=>{const [c,g]=PAL[k][r];return `<div class="ru" style="--c:${c};--cg:${g}">${card(r,rs.length===2?.165:.105)}</div>`}).join('')+`</section>`}).join('');
   $('dots').innerHTML=pl.map((_,i)=>`<button class="dot" data-i="${i}"><i></i></button>`).join('')}
 const cardEl=r=>{const [si,p]=loc[r],s=$('stage').children[si];return PLAN[S.scheme][si].length===1?s:s.children[p]};
-function items(){return S.scheme==='team'?S.teams.map((t,i)=>({pic:PIC.t[i]||dpic(i+1,COL[i]),tot:t.m.reduce((a,m)=>a+(+m.v||0),0),ops:t.m})):S.ind.map((c,i)=>({pic:PIC.i[i]||dpic(i+1,COL[i%5]),tot:+c.v||0,ops:[c]}))}
+function items(){return S.scheme==='team'?S.teams.map((t,i)=>({pic:PIC.t[i]||TEAM_IMG(i),fb:dpic(i+1,COL[i]),tot:t.m.reduce((a,m)=>a+(+m.v||0),0),ops:t.m})):S.ind.map((c,i)=>({pic:PIC.i[i]||IND_IMG(i),fb:dpic(i+1,COL[i%5]),tot:+c.v||0,ops:[c]}))}
 function fit(sv){const b=sv.parentElement,base=innerHeight*(+b.dataset.b);let fs=base,n=0;sv.style.fontSize=fs+'px';while(sv.offsetWidth>b.clientWidth&&n++<40){fs*=.95;sv.style.fontSize=fs+'px'}}
 function update(){
   $('fn').textContent=S.name;$('mo').textContent=S.motto;
   $('sch').textContent=(S.scheme==='team'?'TEAM CHAMPIONSHIP • TOP 3 TEAMS WIN':'INDIVIDUAL CHAMPIONSHIP • TOP 6 MACHINES WIN')+'';
   const h=`<span>${S.tick.replace(/</g,'&lt;')}</span>`.repeat(3);if($('tk').dataset.s!==S.tick){$('tk').innerHTML=h+h;$('tk').dataset.s=S.tick}
   const I=items(),order=I.map((_,i)=>i).sort((a,b)=>I[b].tot-I[a].tot||a-b),top=I[order[0]].tot;
-  order.forEach((ti,r)=>{const e=cardEl(r),it=I[ti],im=e.querySelector('.pic');if(im.getAttribute('src')!==it.pic)im.src=it.pic;
+  order.forEach((ti,r)=>{const e=cardEl(r),it=I[ti],im=e.querySelector('.pic');if(im.dataset.w!==it.pic){im.dataset.w=it.pic;const fb=it.fb;im.onerror=()=>{im.onerror=null;im.src=fb};im.src=it.pic}
     const sv=e.querySelector('.sv');sv._to=it.tot;if(!sv._busy)sv.textContent=fmt(it.tot);fit(sv);
     it.ops.forEach((m,j)=>{const o=e.querySelectorAll('.op')[j];o.querySelector('b').textContent='MACHINE '+m.no;o.querySelector('span').textContent=m.op;if(S.scheme==='team')o.querySelector('em').textContent=fmt(+m.v||0)});
     const nx=I[order[r+1]];e.querySelector('.gap').textContent=r===0?(nx&&it.tot>nx.tot?'▲ LEADING BY '+fmt(it.tot-nx.tot):'▲ LEADING'):'▼ '+fmt(top-it.tot)+' BEHIND 1ST'});
@@ -172,7 +170,6 @@ function burst(r,n){const k=innerHeight/1080,b=cardEl(r).querySelector('.pho').g
   for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(8+Math.random()*(r?15:26))*k;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-9*k,w:(6+Math.random()*10)*k,h:(4+Math.random()*8)*k,q:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],l:130+Math.random()*80,g:.45*k})}
   if(!raf)raf=requestAnimationFrame(draw)}
 function draw(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.l>0&&p.y<cv.height+60);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.985;p.q+=p.vr;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.q);cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});raf=P.length?requestAnimationFrame(draw):0}
-// ---- slideshow + flip
 let cur=0,tm=0,rep=0,paused=false,held=false,flipping=false;const tms=[];
 function enter(i){tms.forEach(clearTimeout);tms.length=0;clearInterval(rep);const k=S.scheme,st=$('stage').children,dots=document.querySelectorAll('.dot');[...st].forEach(s=>s.classList.remove('on'));dots.forEach(d=>d.classList.remove('on'));void st[i].offsetWidth;
   document.documentElement.style.setProperty('--s',S.sec+'s');st[i].classList.add('on');dots[i].classList.add('on');
@@ -189,12 +186,10 @@ function setScheme(s){if(flipping||s===S.scheme||$('md').classList.contains('on'
 $('sw').onclick=()=>setScheme(S.scheme==='team'?'ind':'team');$('sw').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sw').click()}};
 $('dots').onclick=e=>{const b=e.target.closest('.dot');if(b&&!flipping)go(+b.dataset.i)};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('md').classList.contains('on')||flipping)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key==='t'||e.key==='T')$('sw').click();if(e.key===' '&&e.target.id!=='sw'){e.preventDefault();paused=!paused;document.body.classList.toggle('paused',paused);paused?clearTimeout(tm):go(cur)}});
-// ---- keep screen awake
 let wl=null,fb=null;const awake=()=>(wl&&wl.released!==true)||!!fb;
 function mark(){$('awst').textContent='Screen lock: '+(awake()?'ON':'OFF')}
 async function keep(){try{if('wakeLock' in navigator){if(!awake()){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',mark)}}else if(!fb){const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');setInterval(()=>{x.fillStyle=Math.random()<.5?'#000':'#010101';x.fillRect(0,0,2,2)},1000);const v=document.createElement('video');v.muted=true;v.loop=true;v.setAttribute('playsinline','');v.setAttribute('style','position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none');v.srcObject=c.captureStream(1);document.body.appendChild(v);await v.play();fb=v}}catch(e){}mark()}
 keep();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keep()});['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!awake())keep()}));setInterval(()=>{if(!awake())keep()},30000);
-// ---- settings
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function form(){const one=S.scheme==='ind';$('mt').textContent=one?'INDIVIDUAL SCHEME':'TEAM SCHEME';
   $('tabs').innerHTML=`<button data-tab="d" class="${tab==='d'?'on':''}">DAILY T4+ VALUES</button><button data-tab="s" class="${tab==='s'?'on':''}">SETUP</button>`;
@@ -202,7 +197,7 @@ function form(){const one=S.scheme==='ind';$('mt').textContent=one?'INDIVIDUAL S
     S.teams.map((t,i)=>`<div class="tcd"><h3>TEAM ${i+1}</h3>`+t.m.map((m,j)=>`<div class="drow"><b>${esc(m.no)}</b><span>${esc(m.op)}</span><input type="number" min="0" data-k="teams.${i}.m.${j}.v" value="${m.v||''}" placeholder="0"></div>`).join('')+`</div>`).join(''))+`</div><div><button data-clr="1" class="dg" style="padding:8px 14px;border-radius:8px;border:1px solid #3d4b54;background:#1b252b;font:inherit;cursor:pointer">Clear all T4+ values in this scheme</button></div>`;return}
   const pr=(k,i,c)=>`<div class="pr"><img src="${PIC[k][i]||dpic(i+1,c)}" alt=""><label class="up">Upload picture<input type="file" accept="image/*" data-pk="${k}" data-i="${i}" hidden></label><button data-rm="${k}${i}">Remove</button></div>`;
   const mr=p=>`<div class="mrow" style="grid-template-columns:100px 1fr"><label>Machine<input data-k="${p}.no" value="${esc(p.split('.').reduce((o,x)=>o[x],S).no)}"></label><label>Operator<input data-k="${p}.op" value="${esc(p.split('.').reduce((o,x)=>o[x],S).op)}"></label></div>`;
-  $('form').innerHTML=`<div class="note">Shared by both schemes. The pictures, machine numbers and names below belong to the ${one?'individual':'team'} scheme only.</div><div class="g2"><label>Factory name<input data-k="name" value="${esc(S.name)}"></label><label>Motto<input data-k="motto" value="${esc(S.motto)}"></label><label>Scrolling ticker text<input data-k="tick" value="${esc(S.tick)}"></label><label>Seconds per slide (6 to 60)<input type="number" min="6" max="60" data-k="sec" value="${S.sec}"></label></div><div class="tg">`+
+  $('form').innerHTML=`<div class="note">Shared by both schemes. The pictures, machine numbers and names below belong to the ${one?'individual':'team'} scheme only. Leaving a picture empty uses the matching photo from your GitHub images folder.</div><div class="g2"><label>Factory name<input data-k="name" value="${esc(S.name)}"></label><label>Motto<input data-k="motto" value="${esc(S.motto)}"></label><label>Scrolling ticker text<input data-k="tick" value="${esc(S.tick)}"></label><label>Seconds per slide (6 to 60)<input type="number" min="6" max="60" data-k="sec" value="${S.sec}"></label></div><div class="tg">`+
   (one?S.ind.map((c,i)=>`<div class="tcd"><h3>CONTESTANT ${i+1}</h3>${pr('i',i,COL[i%5])}${mr('ind.'+i)}</div>`).join(''):S.teams.map((t,i)=>`<div class="tcd"><h3>TEAM ${i+1}</h3>${pr('t',i,COL[i])}`+t.m.map((m,j)=>mr(`teams.${i}.m.${j}`)).join('')+`</div>`).join(''))+`</div>`}
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;form()}});
 $('form').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const p=k.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];const l=p[p.length-1];
