@@ -63,7 +63,7 @@ h1{font-size:5vh;line-height:1;font-weight:900;letter-spacing:.06em;white-space:
 .paused .dot.on i{animation-play-state:paused}#pz{display:none;position:absolute;right:1vw;font-size:2vh;letter-spacing:.2em;color:#ffd166}.paused #pz{display:block}
 footer{height:5vh;display:flex;align-items:center;gap:1.5vw;flex-shrink:0;background:#0d1114;border-top:.25vh solid var(--gold);margin:0 -1.5vw;padding:0 1.5vw;position:relative;z-index:1}
 .tkw{flex:1;overflow:hidden;white-space:nowrap}.tk{display:inline-flex;animation:mq 50s linear infinite}.tk span{padding-right:3vw;font-size:2.6vh;font-weight:800;letter-spacing:.14em;color:#ffe9a6}@keyframes mq{to{transform:translateX(-50%)}}
-#up{font-size:1.9vh;color:#9fb3a8;letter-spacing:.12em;white-space:nowrap}#up.err{color:#ff8a8a}
+#up{font-size:1.9vh;color:#9fb3a8;letter-spacing:.12em;white-space:nowrap}#up.err{color:#ff8a8a}#up.key{color:#35ff85}
 header,#stage,#nav{position:relative;z-index:1}
 #sch{font-size:1.9vh;font-weight:800;letter-spacing:.2em;color:#f5c542;margin-top:.3vh;white-space:nowrap;text-shadow:0 0 1vh rgba(245,197,66,.4)}
 #sw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:17vh;height:3.6vh;border-radius:3vh;background:#12171a;border:.2vh solid #8a7a3a;cursor:pointer;font-size:1.35vh;font-weight:800;letter-spacing:.04em;user-select:none;box-shadow:0 0 1.2vh rgba(245,197,66,.25);opacity:.55;transition:opacity .2s}#sw:hover{opacity:1}
@@ -86,7 +86,7 @@ header,#stage,#nav{position:relative;z-index:1}
 <div id="stage"></div>
 <div id="nav"><div id="dots" style="display:flex;gap:1.2vw"></div><div id="pz">PAUSED</div></div>
 <footer><div class="tkw"><div class="tk" id="tk"></div></div><div id="up"></div></footer>
-<div class="tools"><div id="sw" role="switch" aria-checked="false" tabindex="0" title="Switch competition scheme (T)"><i></i><span data-v="team">TEAMS</span><span data-v="ind">INDIVIDUAL</span></div><button id="fs" title="Full screen">⛶</button></div>
+<div class="tools"><div id="sw" role="switch" aria-checked="false" tabindex="0" title="Switch competition scheme (T, P+ or P-)"><i></i><span data-v="team">TEAMS</span><span data-v="ind">INDIVIDUAL</span></div><button id="fs" title="Full screen">⛶</button></div>
 <div id="flip"><div class="coin"><div class="cf" id="cfr"></div><div class="cb" id="cbk"></div></div></div>
 <script>
 // ================= CONFIG =================
@@ -97,6 +97,11 @@ const LOGO_SRC='images/logo.jpg';
 const TEAM_IMG=i=>'images/team-'+(i+1)+'.jpg';
 const IND_IMG=i=>'images/ind-'+(i+1)+'.jpg';
 const SCHEME_KEY='alhayat_scheme_v4'; // only the toggle position is remembered per device
+// Auto flip: switches Teams <-> Individual at these times (24-hour, TV clock)
+const AUTO_FLIP_TIMES=['06:00','18:00'];
+// TV remote P+ / P- buttons (names and codes used by Android TV browsers)
+const FLIP_KEYS=['ChannelUp','ChannelDown','PageUp','PageDown','MediaTrackNext','MediaTrackPrevious'];
+const FLIP_CODES=[33,34,166,167,427,428];
 // ==========================================
 const COL=['#e5484d','#2563eb','#f59e0b','#16a34a','#7c3aed'];
 const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-US'),mk=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -133,6 +138,7 @@ function build(){const k=S.scheme,pl=PLAN[k];loc={};
 const cardEl=r=>{const [si,p]=loc[r],s=$('stage').children[si];return PLAN[S.scheme][si].length===1?s:s.children[p]};
 function items(){return S.scheme==='team'?S.teams.map((t,i)=>({pic:TEAM_IMG(i),fb:dpic(i+1,COL[i]),tot:t.m.reduce((a,m)=>a+(+m.v||0),0),ops:t.m})):S.ind.map((c,i)=>({pic:IND_IMG(i),fb:dpic(i+1,COL[i%5]),tot:+c.v||0,ops:[c]}))}
 function fit(sv){const b=sv.parentElement,base=innerHeight*(+b.dataset.b);let fs=base,n=0;sv.style.fontSize=fs+'px';while(sv.offsetWidth>b.clientWidth&&n++<40){fs*=.95;sv.style.fontSize=fs+'px'}}
+let keyShow=0;
 function update(){
   $('fn').textContent=S.name;$('mo').textContent=S.motto;
   $('sch').textContent=S.scheme==='team'?'TEAM CHAMPIONSHIP • TOP 3 TEAMS WIN':'INDIVIDUAL CHAMPIONSHIP • TOP 6 MACHINES WIN';
@@ -142,11 +148,21 @@ function update(){
     const sv=e.querySelector('.sv');sv._to=it.tot;if(!sv._busy)sv.textContent=fmt(it.tot);fit(sv);
     it.ops.forEach((m,j)=>{const o=e.querySelectorAll('.op')[j];o.querySelector('b').textContent='MACHINE '+m.no;o.querySelector('span').textContent=m.op;if(S.scheme==='team')o.querySelector('em').textContent=fmt(+m.v||0)});
     const nx=I[order[r+1]];e.querySelector('.gap').textContent=r===0?(nx&&it.tot>nx.tot?'▲ LEADING BY '+fmt(it.tot-nx.tot):'▲ LEADING'):'▼ '+fmt(top-it.tot)+' BEHIND 1ST'});
-  const up=$('up');up.classList.toggle('err',!!S.err);
+  if(keyShow)return;
+  const up=$('up');up.classList.remove('key');up.classList.toggle('err',!!S.err);
   up.textContent=S.t?(S.err?'SHEET OFFLINE • LAST ':'UPDATED ')+new Date(S.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):(S.err?'SHEET NOT REACHABLE':'LOADING…');
 }
-function tick(){const d=new Date();$('ck').textContent=d.toLocaleTimeString('en-GB');$('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}
-setInterval(tick,1000);tick();
+// ---- clock + auto flip at fixed times
+let lastAuto='';
+function autoFlip(d){
+  const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if(!S.ready||!AUTO_FLIP_TIMES.includes(hm))return;
+  const tag=d.toDateString()+' '+hm;
+  try{lastAuto=localStorage.getItem('alhayat_autoflip')||lastAuto}catch(e){}
+  if(lastAuto===tag||flipping)return;
+  lastAuto=tag;try{localStorage.setItem('alhayat_autoflip',tag)}catch(e){}
+  $('sw').click()}
+function tick(){const d=new Date();$('ck').textContent=d.toLocaleTimeString('en-GB');$('dt').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});autoFlip(d)}
 function reveal(sv,cb){const sc=sv.parentElement,t0=performance.now();let last=-99,s='';sc.classList.remove('done');sv._busy=true;cancelAnimationFrame(sv._r);
   (function f(t){const f0=fmt(sv._to||0),e=t-t0;let all=true;for(let k=0;k<f0.length;k++)if(f0[k]!==','&&e<1000+k*230)all=false;
     if(t-last>55){last=t;s='';for(let k=0;k<f0.length;k++)s+=(f0[k]===','||e>=1000+k*230)?f0[k]:Math.floor(Math.random()*10)}
@@ -170,9 +186,18 @@ function applyScheme(){$('sw').classList.toggle('ind',S.scheme==='ind');$('sw').
 function setScheme(s){if(flipping||s===S.scheme)return;flipping=true;tms.forEach(clearTimeout);clearInterval(rep);clearTimeout(tm);
   const L={team:'👥\nTEAMS',ind:'👤\nINDIVIDUAL'};$('cfr').textContent=L[S.scheme];$('cbk').textContent=L[s];$('flip').classList.add('go');
   setTimeout(()=>{S.scheme=s;try{localStorage.setItem(SCHEME_KEY,s)}catch(e){}applyScheme()},900);setTimeout(()=>{$('flip').classList.remove('go');flipping=false;go(0)},2050)}
-$('sw').onclick=()=>setScheme(S.scheme==='team'?'ind':'team');$('sw').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sw').click()}};
+$('sw').onclick=()=>setScheme(S.scheme==='team'?'ind':'team');$('sw').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();$('sw').click()}};
 $('dots').onclick=e=>{const b=e.target.closest('.dot');if(b&&!flipping)go(+b.dataset.i)};
-document.addEventListener('keydown',e=>{if(flipping)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key==='t'||e.key==='T')$('sw').click();if(e.key===' '&&e.target.id!=='sw'){e.preventDefault();paused=!paused;document.body.classList.toggle('paused',paused);paused?clearTimeout(tm):go(cur)}});
+// ---- keyboard + TV remote
+function showKey(e){const up=$('up');clearTimeout(keyShow);up.classList.remove('err');up.classList.add('key');up.textContent='KEY: '+(e.key||'?')+' / '+e.keyCode;keyShow=setTimeout(()=>{keyShow=0;update()},3000)}
+const KNOWN=['ArrowRight','ArrowLeft','ArrowUp','ArrowDown',' ','t','T','Enter','Escape','Tab'];
+document.addEventListener('keydown',e=>{
+  if(FLIP_KEYS.includes(e.key)||FLIP_CODES.includes(e.keyCode)){e.preventDefault();if(!flipping)$('sw').click();return}
+  if(!KNOWN.includes(e.key)){showKey(e);return}
+  if(flipping)return;
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);
+  if(e.key==='t'||e.key==='T')$('sw').click();
+  if(e.key===' '&&e.target.id!=='sw'){e.preventDefault();paused=!paused;document.body.classList.toggle('paused',paused);paused?clearTimeout(tm):go(cur)}});
 $('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 // ---- keep screen awake (always on)
 let wl=null,fb=null;const awake=()=>(wl&&wl.released!==true)||!!fb;
@@ -180,6 +205,7 @@ async function keep(){try{if('wakeLock' in navigator){if(!awake()){wl=await navi
 keep();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keep()});['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(!awake())keep()}));setInterval(()=>{if(!awake())keep()},15000);
 // ---- start
 applyScheme();refresh(true);setInterval(()=>refresh(false),REFRESH_SEC*1000);
+setInterval(tick,1000);tick();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(update);
 </script>
 </body>
